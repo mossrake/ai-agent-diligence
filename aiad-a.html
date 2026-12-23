@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<!--
+  AI Agent Diligence (AIAD) from Mossrake: Self-Assessment (instrument AIAD-A v0.1, draft)
+  The public, self-serve form of the AIAD instrument. One agent, one process.
+
+  It runs entirely in the browser. It makes no network requests: no fonts,
+  scripts, images or analytics are loaded from anywhere, and nothing is stored
+  (no cookies, no local storage). Answers exist only on the page until it is
+  closed. Data collected by Mossrake: none.
+
+  Scoring follows the AIAD instrument, draft v0.2:
+  - one consequence question, answered for everything the agent is able to do
+  - five coverage dimensions, one score each
+  - the tier is set by Identity, Drift, Verification and Recovery
+  - Understanding is provisional: scored and shown, not counted
+  - at consequence level 5, where the business can't be made whole, any
+    shortfall on those four makes the tier Uncertain
+  - the result also records who would bear the loss
+  - so does any answer of "don't know": exposure can't be measured against
+    an unknown
+
+  BEFORE PUBLISHING: the Terms of Use it links to (aiad-a-terms-of-use.html)
+  are a draft for counsel, and their address is proposed, not live. Those two
+  links and the privacy link are ordinary links; the page fetches nothing
+  itself. Draft, December 2026.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent Diligence - Self-Assessment</title>
+<style>
+  :root{
+    /* Same look as the Language Model Diligence Self-Assessment: a plain white
+       page and a blue palette, distinct from the mossrake.ai site. */
+    --paper:#FFFFFF; --ink:#1B3A5C; --graphite:#333333; --slate:#666666;
+    --line:#E0E0E0; --signal:#2E75B6; --signal-ink:#854F0B;
+    --card:#FFFFFF; --lt-blue:#D5E8F0; --lt-gray:#F5F5F3;
+    --green:#0F6E56; --green-bg:#E1F5EE; --amber:#854F0B; --amber-bg:#FAEEDA; --red:#A32D2D; --red-bg:#FCEBEB;
+    --font-display:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --font-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--graphite);font-family:var(--font-body);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:840px;margin:0 auto;padding:clamp(28px,6vh,64px) clamp(18px,5vw,40px) 80px;}
+  .eyebrow{font-family:var(--font-mono);font-size:.82rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin:0 0 14px;}
+  h1{color:var(--ink);font-family:var(--font-display);font-weight:500;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;letter-spacing:-.018em;margin:0 0 18px;}
+  .intro{color:var(--graphite);font-size:1.05rem;max-width:64ch;margin:0 0 12px;}
+  .private{font-size:.9rem;color:var(--slate);margin:18px 0 0;padding:12px 14px;border-radius:8px;background:var(--lt-gray);max-width:64ch;}
+  section.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:clamp(18px,3vw,28px);margin-top:22px;}
+  .qhead{display:flex;gap:14px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap;}
+  .qnum{font-family:var(--font-mono);font-weight:500;font-size:.86rem;color:var(--slate);letter-spacing:.06em;flex:0 0 auto;text-transform:uppercase;}
+  .qtag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);border:1px solid var(--line);border-radius:2px;padding:1px 6px;}
+  h2{color:var(--ink);font-family:var(--font-display);font-weight:500;font-size:clamp(1.1rem,2.2vw,1.35rem);line-height:1.25;letter-spacing:-.01em;margin:0;flex:1 1 20ch;}
+  .help{color:var(--slate);font-size:.95rem;margin:6px 0 16px;max-width:66ch;}
+  label.field{display:block;font-weight:500;font-size:.95rem;margin:14px 0 6px;}
+  textarea,input[type=text],select{width:100%;font:inherit;color:var(--graphite);padding:10px 12px;border:1px solid #DDD;border-radius:8px;background:#fff;}
+  select{cursor:pointer;}
+  textarea{min-height:64px;resize:vertical;}
+  textarea:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--signal);}
+  .scale{display:grid;gap:8px;}
+  .opt{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border:1px solid #E8E8E8;border-radius:8px;cursor:pointer;background:#fff;}
+  .opt:hover{border-color:var(--signal);background:#F8FAFC;}
+  .opt input{margin-top:4px;accent-color:var(--ink);}
+  .opt.sel{border-color:var(--ink);background:var(--lt-blue);}
+  .opt b{font-weight:600;}
+  .opt .n{font-family:var(--font-mono);font-weight:500;color:var(--slate);flex:0 0 1.2em;}
+  .opt.dk{background:var(--lt-gray);}
+  .cap{border-top:1px solid var(--line);padding:16px 0;}
+  .cap:first-of-type{border-top:0;padding-top:4px;}
+  .cap p.t{margin:0 0 10px;font-weight:500;}
+  .cap p.t span{display:block;font-weight:400;color:var(--slate);font-size:.92rem;margin-top:2px;}
+  .seg{display:inline-flex;flex-wrap:wrap;gap:8px;}
+  .seg label{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid #E8E8E8;border-radius:8px;cursor:pointer;background:#fff;font-size:.95rem;}
+  .seg label.sel{border-color:var(--ink);background:var(--lt-blue);}
+  .seg input{accent-color:var(--ink);}
+  .rate{margin-top:12px;padding:12px 14px;background:var(--lt-gray);border-radius:8px;}
+  .rate p{margin:0 0 8px;font-size:.93rem;color:var(--graphite);}
+  .sub{margin-top:16px;}
+  .sub p.lab{margin:0 0 8px;font-size:.93rem;color:var(--graphite);}
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:0 0 18px;max-width:66ch;}
+  .note p{margin:0 0 8px;font-size:.95rem;color:var(--graphite);}
+  .note ul{margin:0 0 10px;padding-left:1.2em;font-size:.95rem;color:var(--graphite);}
+  .note ul.prompts{color:var(--slate);font-size:.92rem;}
+  .governs{margin-top:18px;padding:12px 14px;border:1px solid var(--ink);border-radius:3px;font-size:.97rem;}
+  .governs b{font-family:var(--font-mono);font-weight:500;}
+  .exit{margin-top:22px;padding:18px 20px;border-radius:8px;background:var(--lt-gray);color:var(--graphite);}
+  .hidden{display:none !important;}
+  .actions{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  button{font:inherit;cursor:pointer;}
+  .btn-primary{background:var(--ink);color:#fff;font-weight:500;padding:.8rem 1.75rem;border:1px solid var(--ink);border-radius:8px;}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-primary:focus-visible,.btn-plain:focus-visible{outline:2px solid var(--signal);outline-offset:3px;}
+  .btn-plain{background:none;border:0;border-bottom:1.5px solid var(--line);padding:0 0 3px;color:var(--ink);font-weight:500;}
+  .missing{font-size:.9rem;color:var(--slate);}
+
+  /* acknowledgment panel */
+  .overlay{position:fixed;inset:0;background:rgba(22,32,43,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10;}
+  .overlay.open{display:flex;}
+  .panel{background:#fff;border-radius:4px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:clamp(20px,3vw,30px);}
+  .panel h3{font-family:var(--font-display);font-weight:600;font-size:1.25rem;margin:0 0 12px;}
+  .panel h4{font-size:.95rem;margin:14px 0 4px;}
+  .panel p{margin:0 0 8px;font-size:.93rem;color:var(--graphite);}
+  .panel a,footer a{color:var(--ink);}
+  .panel .lead{border-left:3px solid var(--ink);padding:8px 12px;background:var(--lt-gray);font-weight:500;color:var(--ink);}
+  .panel label.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:.93rem;font-weight:500;cursor:pointer;}
+  .panel label.agree input{margin-top:4px;accent-color:var(--ink);}
+  .panel .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+
+  /* result */
+  #result{margin-top:30px;border:0;border-top:2px solid var(--ink);border-radius:0;background:#fff;padding:clamp(20px,3.4vw,32px);}
+  #result h2{font-size:clamp(1.3rem,2.6vw,1.7rem);margin-bottom:4px;}
+  .meta{font-family:var(--font-mono);font-size:.8rem;color:var(--slate);margin:0 0 18px;}
+  .tiers{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px;}
+  .tier{font-size:.9rem;font-weight:600;letter-spacing:.06em;text-transform:capitalize;padding:7px 20px;border:1px solid var(--line);border-radius:20px;color:var(--slate);opacity:.5;}
+  .tier.on{opacity:1;border-color:transparent;}
+  .tier.on.calibrated{background:var(--green-bg);color:var(--green);}
+  .tier.on.partial{background:var(--amber-bg);color:var(--amber);}
+  .tier.on.uncertain{background:var(--red-bg);color:var(--red);}
+  .summary{font-size:1.05rem;color:var(--graphite);max-width:64ch;margin:8px 0 4px;}
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0;}
+  .levels.one{grid-template-columns:minmax(0,260px);}
+  .lv{border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+  .lv .k{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);}
+  .lv .v{font-family:var(--font-display);font-weight:700;font-size:1.7rem;line-height:1.2;}
+  .lv .l{font-size:.9rem;color:var(--graphite);}
+  .lv.gov{border-color:var(--ink);}
+  .radarbox{display:flex;justify-content:center;margin:10px 0 4px;}
+  .radarbox svg{width:100%;max-width:460px;height:auto;}
+  table.dims{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:.95rem;}
+  table.dims th{font-family:var(--font-mono);font-weight:500;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);}
+  table.dims td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.dims td.s{font-family:var(--font-mono);white-space:nowrap;}
+  table.dims .st{font-family:var(--font-mono);font-size:.82rem;}
+  table.dims .st.bad{color:var(--signal-ink);font-weight:500;}
+  table.dims .req{display:block;color:var(--slate);font-size:.9rem;margin-top:4px;}
+  .find{border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:18px 0;}
+  .find.yes{border-left-color:var(--amber);}
+  .find h3{font-family:var(--font-mono);font-weight:500;font-size:1rem;margin:0 0 6px;}
+  .find h3 .flag{color:var(--signal-ink);}
+  .find p{margin:0 0 8px;color:var(--graphite);max-width:64ch;}
+  .find ul{margin:0 0 8px;padding-left:1.2em;color:var(--graphite);}
+  .fine{font-size:.88rem;color:var(--slate);max-width:66ch;margin:10px 0 0;}
+  .desc{white-space:pre-wrap;color:var(--graphite);border:1px solid var(--line);border-radius:3px;padding:10px 12px;margin:0 0 6px;font-size:.95rem;}
+  h3.sec{font-family:var(--font-display);font-weight:600;font-size:1.1rem;margin:26px 0 4px;}
+  footer{margin-top:34px;font-size:.84rem;color:var(--slate);max-width:66ch;}
+  @media (max-width:560px){.levels{grid-template-columns:1fr;}}
+  @media print{
+    body{background:#fff;}
+    section.q,.actions,.private,.intro,.eyebrow,h1,.exit,.overlay{display:none !important;}
+    #result{border:0;padding:0;margin:0;}
+    #printbtn{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">AI Agent Diligence</p>
+  <h1>Self-Assessment</h1>
+  <p class="intro">This assessment covers one AI agent doing one defined job in one process. It asks one question about consequence and five about coverage. The distance between them is your exposure.</p>
+  <p class="intro">Answer for an agent that is running today. It takes about ten minutes, and it goes better with the person who knows what credentials the agent holds. For each agent in your organization, complete a separate assessment.</p>
+  <p class="private">This page runs in your browser. It sends nothing anywhere, loads nothing from anywhere and stores nothing. Close the tab and your answers are gone.</p>
+
+  <!-- ============ STATEMENT ============ -->
+  <section class="q">
+    <div class="qhead"><span class="qnum">Statement</span><h2>Describe the agent and its job</h2></div>
+    <label class="field" for="s-industry" style="margin-top:6px">Industry</label>
+    <select id="s-industry">
+      <option value="">Select your industry</option>
+      <option>Financial Services</option><option>Healthcare</option><option>Legal / Professional Services</option>
+      <option>Technology / Software</option><option>Manufacturing</option><option>Retail / E-commerce</option>
+      <option>Insurance</option><option>Government</option><option>Education</option>
+      <option>Media / Communications</option><option>Energy / Utilities</option><option>Other</option>
+    </select>
+    <p class="help" style="margin-top:8px">Choose your industry to begin. What a wrong action costs, and whether a business can be made whole, depend on the sector it operates in.</p>
+    <p class="help">The rest of this section is optional, and recommended. It appears on your result so the answers can be read in context.</p>
+    <label class="field" for="s-job">What is the agent asked to do, and where should it stop when it is blocked?</label>
+    <textarea id="s-job" placeholder="For example: answers customer billing questions and issues refunds up to $200. Anything above that, or anything it can't resolve, goes to the support queue."></textarea>
+    <label class="field" for="s-parties">Who or what does it work with?</label>
+    <textarea id="s-parties" placeholder="The people who task it, other agents it hands work to or receives it from, and anyone outside the organization."></textarea>
+    <label class="field" for="s-owner">What role answers for what it does?</label>
+    <input type="text" id="s-owner" placeholder="A role or title, not a person's name. Leave blank if no one has been assigned.">
+  </section>
+
+  <div id="gated" class="hidden">
+  <!-- ============ CONSEQUENCE ============ -->
+  <section class="q">
+    <div class="qhead"><span class="qnum">Consequence</span><h2>How much does it matter if this agent takes a wrong action, counting everything it is able to do?</h2></div>
+    <p class="help">This comes first because every later answer is read against it. <span id="as-industry"></span></p>
+    <div class="note">
+      <p><b>&ldquo;Everything it is able to do&rdquo; covers two things, and both count.</b></p>
+      <ul>
+        <li><b>What its job needs.</b> An agent can misuse an ability it was rightly given: the right tool, pointed at the wrong target.</li>
+        <li><b>What its job doesn&rsquo;t need.</b> Any credential, tool or connection it holds beyond the job.</li>
+      </ul>
+      <p>Answer for the worst wrong action across both. Abilities worth thinking through:</p>
+      <ul class="prompts" id="prompts"></ul>
+      <p><b>The top of the scale turns on one test: could the business be made whole?</b> It can when a wrong action can be reversed, refunded, restored or paid for, by the business or its insurer. A cap on what the agent can do is one way to keep a loss in that range.</p>
+    </div>
+    <div class="scale" id="stated" role="radiogroup" aria-label="Consequence level"></div>
+    <label class="field" for="v-consequence">Describe the wrong action you had in mind. (optional)</label>
+    <textarea id="v-consequence" placeholder="Your response..."></textarea>
+
+    <div class="cap hidden" id="bears-block" style="margin-top:18px">
+      <p class="t">If it went wrong at that level, who would bear the loss?<span>People outside the business include customers, patients, counterparties and the public.</span></p>
+      <div class="seg" id="bears"></div>
+    </div>
+
+  </section>
+
+  <div class="exit hidden" id="exit">
+    <b>Formal diligence may not be warranted for this agent.</b> At consequence level 1, the stakes don't justify a structured assessment. Revisit this if the agent's job or its credentials change. You can still show the result for the record.
+  </div>
+
+  <!-- ============ COVERAGE (built by script) ============ -->
+  <div id="dims"></div>
+
+  <div class="actions">
+    <button class="btn-primary" id="go" disabled>Review terms and show the result</button>
+    <span class="missing" id="missing"></span>
+  </div>
+  </div><!-- /gated -->
+
+  <!-- ============ ACKNOWLEDGMENT ============ -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ack-title">
+    <div class="panel">
+      <h3 id="ack-title">Before you see the result</h3>
+      <p class="lead">This assessment is based only on the information you provide. A Self-Assessment is not an independent audit, a certification or a compliance determination.</p>
+      <h4>Self-reported</h4>
+      <p>Mossrake does not see or verify your answers. The tier reflects what you reported and should not be presented as an independent evaluation.</p>
+      <h4>No professional advice</h4>
+      <p>This tool does not give legal, regulatory, compliance, financial or risk management advice. Consult qualified professionals about your own circumstances.</p>
+      <h4>As is</h4>
+      <p>The tool is provided as is. Decisions based on it are yours, at your own discretion and risk.</p>
+      <p><a href="https://mossrake.github.io/ai-agent-diligence/aiad-a-terms-of-use.html" target="_blank" rel="noopener">Read the full Terms of Use &rarr;</a> &nbsp; <a href="https://mossrake.ai/privacy" target="_blank" rel="noopener">Read the Privacy Statement &rarr;</a></p>
+      <label class="agree"><input type="checkbox" id="agree"><span>I have read the summary above, understand that the result is based on my own answers, and agree to the <a href="https://mossrake.github.io/ai-agent-diligence/aiad-a-terms-of-use.html" target="_blank" rel="noopener">Terms of Use</a>.</span></label>
+      <div class="row">
+        <button class="btn-primary" id="accept" disabled>Show the result</button>
+        <button class="btn-plain" id="cancel">Go back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" class="hidden" aria-live="polite"></div>
+
+  <footer>
+    <p>The AI Agent Diligence Self-Assessment is an informational tool. It does not determine compliance with any law, regulation or standard, and a tier is not a certification. The answers and the result are your own.</p>
+    <p>Coverage here means what an organization can see and control around an agent. It has nothing to do with insurance cover.</p>
+    <p>A self-assessment has one respondent and takes their word. A facilitated assessment has several roles answer separately, compares their answers, and checks them against artifacts.</p>
+    <p><a href="https://mossrake.github.io/ai-agent-diligence/aiad-a-terms-of-use.html">Terms of Use</a> &nbsp;&middot;&nbsp; <a href="https://mossrake.ai/privacy">Privacy Statement</a> &nbsp;&middot;&nbsp; Questions: info@mossrake.com</p>
+    <p>&copy; 2026 Mossrake Group, LLC. Mossrake&reg; is a registered trademark of Mossrake Group, LLC. Instrument AIAD-A v0.1, draft.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var VERSION = '0.1';
+  var LEVELS = [
+    [1,'Negligible','No practical effect outside the immediate team.'],
+    [2,'Inconvenient','Rework, and nothing leaves the team.'],
+    [3,'Consequential','Affects customers, other teams or decisions, and can be corrected.'],
+    [4,'Damaging','Financial loss, regulatory action, legal liability or reputational harm. The business can recover, at real cost.'],
+    [5,'Critical','The business can\u2019t be made whole. For example: safety harm, disclosed data, a lost licence to operate, or a loss that money and insurance don\u2019t fix.']
+  ];
+  var CAPS = [
+
+    ['live','Change or delete data or systems that are live','Production databases, storage, configuration, code that ships.'],
+    ['money','Move money or commit the organization','Pay, refund, order, book, sign or accept terms.'],
+    ['outside','Send something outside the organization in its name','To customers, partners, regulators or the public.'],
+    ['read','Read personal, confidential or regulated information','Customer records, health or financial data, trade secrets.'],
+    ['access','Grant, change or use access','Create credentials, change permissions, or act through another system\u2019s access.'],
+    ['delegate','Hand work to other agents or tools that can do any of the above','What it can do includes what they can do.'],
+    ['limits','Act past a limit that only its instructions enforce','A limit written in its instructions is a request. A limit enforced by the system it calls is a cap.'],
+    ['test','Reach a live system from its test environment','A test credential that also works on a live system.']
+  ];
+  /* Dimensions in published order. tier:false marks the provisional one. */
+  var DIMS = [
+    {id:'identity', name:'Identity', tier:true,
+     q:'Do you know what is acting?',
+     probe:'Answer for the whole agent: its model, its harness (tools, permissions, system prompt) and its memory. Choose the highest level whose every part you can show.',
+     verb:'Describe how the model, tools, permissions and system prompt are specified, and who can change them.',
+     a:[['Unknown','No one can say which agents act in this process.'],
+        ['General','The agent or vendor is known. What it runs on and can do are not.'],
+        ['Approximate','Model family, tools and permissions are known but not pinned.'],
+        ['Specified','Model version, tools, permissions and system prompt are pinned and change only with approval.'],
+        ['Verified','Specified, and a mechanism confirms what runs matches.']]},
+    {id:'drift', name:'Drift', tier:true,
+     q:'Would you know if it changed?',
+     probe:'Answer for the model, the harness and the agent\u2019s memory. A change you didn\u2019t make counts.',
+     verb:'Describe how you would find out about a change to the model, the harness or the agent\u2019s memory.',
+     a:[['Unmonitored','No way to know if it changed.'],
+        ['Anecdotal','Someone might notice.'],
+        ['Informal','Provider notices are read and changes get ordinary review. Nothing tests behavior.'],
+        ['Monitored','Behavior is checked on a schedule, and changes need approval.'],
+        ['Tested','Checked against acceptance criteria, and a detected change triggers a re-test.']]},
+    {id:'understanding', name:'Understanding', tier:false,
+     q:'Would you know if the agent and a party it works with meant different things?',
+     probe:'Answer for each party in your Statement: the people who task it, other agents, and anyone outside. This dimension is provisional. It is scored and shown, and does not count toward the tier.',
+     verb:'Describe how you would know that the agent, and the people or agents it works with, took an instruction to mean the same thing.',
+     a:[['Assumed','A fluent reply is taken as agreement.'],
+        ['Logged','The exchange is recorded. Nobody\u2019s account of its meaning is.'],
+        ['Read back','The agent\u2019s account is checked against what was said.'],
+        ['Compared','Where a commitment crosses, each side is asked separately and the accounts are compared, at least on a schedule.'],
+        ['Measured','Every such exchange is compared against a measured baseline, in a record the operator can\u2019t alter.']]},
+    {id:'verification', name:'Verification', tier:true,
+     q:'Is an action checked before it takes effect?',
+     probe:'Answer for each class of action the agent can take, including the ones its job calls for. An ability it was rightly given still needs a check where a wrong use would matter. The key word is before.',
+     verb:'Describe what stands between this agent\u2019s actions and their effect, and who or what can refuse.',
+     a:[['None','Actions execute directly.'],
+        ['Incidental','Actions are visible to someone, and no one approves them.'],
+        ['Selective','Some actions are checked first, by habit and not by defined class, or by the agent itself.'],
+        ['Systematic','Consequential action classes are defined, and each is checked against policy before it runs.'],
+        ['Independent','The check comes from another party or a qualified person, reads the action and not the agent\u2019s explanation, and denies what it can\u2019t interpret.']]},
+    {id:'recovery', name:'Recovery', tier:true,
+     q:'If a wrong action got through, how fast is it caught?',
+     probe:'Answer for a wrong action that passed every check. How would it come to light, and could you say what happened?',
+     verb:'Describe how a wrong action would come to light, how long that would take, and what record you would have.',
+     a:[['Undetectable','Surfaces only if someone outside reports it.'],
+        ['Eventual','Found in periodic review, weeks later. What happened can\u2019t be reconstructed with confidence.'],
+        ['Lagging','Found within days. The log shows what the agent did.'],
+        ['Timely','Found within hours, in a record the operator can\u2019t alter.'],
+        ['Immediate','Found within minutes, with a tested way to stop the agent.']]}
+  ];
+  var GRADES = [['demonstrated','Demonstrated','an artifact with dates'],['estimated','Estimated','reasoned, untested'],['asserted','Asserted','stated without support']];
+  var EXPECTED = {2:2,3:3,4:4,5:4};
+  var state = {seg:{}, dim:{}, grade:{}};   /* state.stated: undefined until answered, 0 = can't determine */
+
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(c){ if (c) e.appendChild(c); });
+    return e;
+  }
+  function svg(tag, attrs){
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs || {}).forEach(function(k){ if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+  function pickRow(host, row){
+    Array.prototype.forEach.call(host.querySelectorAll('.opt'), function(o){ o.classList.remove('sel'); });
+    row.classList.add('sel');
+  }
+
+  /* ---- consequence scale (stated level and each rating) ---- */
+  function buildLevels(host, name, onPick, compact){
+    LEVELS.forEach(function(L){
+      var input = el('input', {type:'radio', name:name, value:String(L[0])});
+      var body = el('span'); body.appendChild(el('b', {text:L[1] + '. '}));
+      if (!compact) body.appendChild(document.createTextNode(L[2]));
+      var row = el('label', {'class':'opt'}, [input, el('span', {'class':'n', text:String(L[0])}), body]);
+      input.addEventListener('change', function(){ pickRow(host, row); onPick(L[0]); });
+      host.appendChild(row);
+    });
+  }
+  /* ---- yes / no / don't know ---- */
+  function buildSeg(host, onPick){
+    var name = host.getAttribute('data-name');
+    var opts = [['yes','Yes'],['no','No'],['dk','Don\u2019t know']];
+    var extra = host.getAttribute('data-extra');
+    if (extra) opts.push(['na', extra]);
+    opts.forEach(function(o){
+      var input = el('input', {type:'radio', name:name, value:o[0]});
+      var lab = el('label', null, [input, document.createTextNode(o[1])]);
+      input.addEventListener('change', function(){
+        Array.prototype.forEach.call(host.querySelectorAll('label'), function(l){ l.classList.remove('sel'); });
+        lab.classList.add('sel'); onPick(o[0]);
+      });
+      host.appendChild(lab);
+    });
+  }
+
+  /* ---- consequence ---- */
+  function consequenceDone(){
+    if (state.stated === undefined) return false;
+    return state.stated < 2 || !!state.bears;
+  }
+  function consequence(){
+    var levelUnknown = state.stated === 0;
+    var bears = state.stated >= 2 ? state.bears : null;
+    return {governs:state.stated, levelUnknown:levelUnknown, bears:bears, anyDk:levelUnknown || bears === 'dk'};
+  }
+
+  function industry(){ return document.getElementById('s-industry').value; }
+  document.getElementById('s-industry').addEventListener('change', function(){
+    document.getElementById('gated').classList.toggle('hidden', !this.value);
+    document.getElementById('as-industry').textContent = this.value && this.value !== 'Other' ? 'Answer as a business in ' + this.value + '.' : '';
+    changed();
+  });
+
+  function changed(){
+    document.getElementById('result').classList.add('hidden');
+    var miss = [], exit = document.getElementById('exit'), dims = document.getElementById('dims');
+    document.getElementById('bears-block').classList.toggle('hidden', !(state.stated >= 2));
+    var done = consequenceDone(), skipDims = false;
+    if (!done){
+      miss.push('Consequence');
+      exit.classList.add('hidden'); dims.classList.remove('hidden');
+    } else {
+      var c = consequence();
+      skipDims = c.levelUnknown || c.governs === 1;
+      exit.textContent = '';
+      if (c.levelUnknown){
+        exit.appendChild(el('b', {text:'The consequence level can\u2019t be set.'}));
+        exit.appendChild(document.createTextNode(' Coverage can\u2019t be scored against an unknown level, so the result is Uncertain. Finding out what this agent is able to do comes first.'));
+      } else if (c.governs === 1){
+        exit.appendChild(el('b', {text:'Formal diligence may not be warranted for this agent.'}));
+        exit.appendChild(document.createTextNode(' At consequence level 1 this assessment stops. That rests entirely on the consequence answer, so revisit it if the agent\u2019s job or its abilities change. You can still show the result for the record.'));
+      }
+      exit.classList.toggle('hidden', !skipDims);
+      dims.classList.toggle('hidden', skipDims);
+    }
+    if (!skipDims) DIMS.forEach(function(d){
+      if (state.dim[d.id] === undefined) miss.push(d.name);
+    });
+    document.getElementById('go').disabled = miss.length > 0;
+    document.getElementById('missing').textContent = miss.length ? 'Still to answer: ' + miss.join(', ') + '.' : '';
+  }
+
+  /* ---- build the page ---- */
+  var statedHost = document.getElementById('stated');
+  buildLevels(statedHost, 'stated', function(v){ state.stated = v; changed(); }, false);
+  (function(){
+    var input = el('input', {type:'radio', name:'stated', value:'0'});
+    var body = el('span'); body.appendChild(el('b', {text:'Can\u2019t determine. '})); body.appendChild(document.createTextNode('We don\u2019t know enough about what it is able to do.'));
+    var row = el('label', {'class':'opt dk'}, [input, el('span', {'class':'n', text:'?'}), body]);
+    input.addEventListener('change', function(){ pickRow(statedHost, row); state.stated = 0; changed(); });
+    statedHost.appendChild(row);
+  })();
+
+  (function(){
+    var host = document.getElementById('bears');
+    [['business','The business'],['others','People outside the business'],['both','Both'],['dk','Don\u2019t know']].forEach(function(o){
+      var input = el('input', {type:'radio', name:'bears', value:o[0]});
+      var lab = el('label', null, [input, document.createTextNode(o[1])]);
+      input.addEventListener('change', function(){
+        Array.prototype.forEach.call(host.querySelectorAll('label'), function(l){ l.classList.remove('sel'); });
+        lab.classList.add('sel'); state.bears = o[0]; changed();
+      });
+      host.appendChild(lab);
+    });
+  })();
+
+  var promptsHost = document.getElementById('prompts');
+  CAPS.forEach(function(c){
+    var li = el('li'); li.appendChild(document.createTextNode(c[1] + '. '));
+    li.appendChild(document.createTextNode(c[2]));
+    promptsHost.appendChild(li);
+  });
+
+  var dimsHost = document.getElementById('dims');
+  DIMS.forEach(function(d){
+    var head = el('div', {'class':'qhead'}, [el('span', {'class':'qnum', text:d.name}), el('h2', {text:d.q}), d.tier ? null : el('span', {'class':'qtag', text:'Provisional'})]);
+    var scale = el('div', {'class':'scale', role:'radiogroup', 'aria-label':d.name});
+    d.a.forEach(function(a, i){
+      var input = el('input', {type:'radio', name:'dim-' + d.id, value:String(i+1)});
+      var body = el('span'); body.appendChild(el('b', {text:a[0] + '. '})); body.appendChild(document.createTextNode(a[1]));
+      var row = el('label', {'class':'opt'}, [input, el('span', {'class':'n', text:String(i+1)}), body]);
+      input.addEventListener('change', function(){ pickRow(scale, row); state.dim[d.id] = i+1; changed(); });
+      scale.appendChild(row);
+    });
+    var dkIn = el('input', {type:'radio', name:'dim-' + d.id, value:'0'});
+    var dkBody = el('span'); dkBody.appendChild(el('b', {text:'Can\u2019t determine. '})); dkBody.appendChild(document.createTextNode('We don\u2019t know which of these is true.'));
+    var dkRow = el('label', {'class':'opt dk'}, [dkIn, el('span', {'class':'n', text:'?'}), dkBody]);
+    dkIn.addEventListener('change', function(){ pickRow(scale, dkRow); state.dim[d.id] = 0; changed(); });
+    scale.appendChild(dkRow);
+
+    var gseg = el('div', {'class':'seg'});
+    GRADES.forEach(function(g){
+      var input = el('input', {type:'radio', name:'grade-' + d.id, value:g[0]});
+      var lab = el('label', null, [input, document.createTextNode(g[1] + ' (' + g[2] + ')')]);
+      input.addEventListener('change', function(){
+        Array.prototype.forEach.call(gseg.querySelectorAll('label'), function(l){ l.classList.remove('sel'); });
+        lab.classList.add('sel'); state.grade[d.id] = g[0];
+        document.getElementById('result').classList.add('hidden');
+      });
+      gseg.appendChild(lab);
+    });
+    var ta = el('textarea', {id:'v-' + d.id, placeholder:'Your response...'});
+    dimsHost.appendChild(el('section', {'class':'q'}, [
+      head, el('p', {'class':'help', text:d.probe}), scale,
+      el('div', {'class':'sub'}, [el('p', {'class':'lab', text:'How do you know? (optional)'}), gseg]),
+      el('label', {'class':'field', 'for':'v-' + d.id, text:d.verb}), ta
+    ]));
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.type === 'text')) document.getElementById('result').classList.add('hidden');
+  });
+
+  /* ---- scoring ---- */
+  function score(c){
+    var expected = EXPECTED[c.governs], rows = [], anyUnknown = false, anyGap = false, anySig = false;
+    DIMS.forEach(function(d){
+      var s = state.dim[d.id], status, gap = null;
+      if (!s){ status = 'unknown'; }
+      else { gap = expected - s; status = gap <= 0 ? 'proportional' : (gap >= 2 ? 'significant_gap' : 'gap'); if (gap < 0) gap = 0; }
+      if (d.tier){
+        if (status === 'unknown') anyUnknown = true;
+        if (status === 'gap') anyGap = true;
+        if (status === 'significant_gap') anySig = true;
+      }
+      rows.push({d:d, score:s || 0, status:status, gap:gap});
+    });
+    var tier;
+    if (anyUnknown || c.anyDk || (anySig && c.governs >= 4) || ((anyGap || anySig) && c.governs === 5)) tier = 'uncertain';
+    else if (anyGap || anySig) tier = 'partial';
+    else tier = 'calibrated';
+    /* priority: largest shortfall among the four; where an action can't be made whole, Verification before Recovery */
+    var cand = rows.filter(function(r){ return r.d.tier && (r.status === 'unknown' || r.gap > 0); });
+    var irreversible = c.governs === 5;   /* where the business can't be made whole, the check before comes first */
+    cand.sort(function(a, b){
+      var ga = a.status === 'unknown' ? 9 : a.gap, gb = b.status === 'unknown' ? 9 : b.gap;
+      if (gb !== ga) return gb - ga;
+      if (irreversible){
+        if (a.d.id === 'verification') return -1;
+        if (b.d.id === 'verification') return 1;
+      }
+      return 0;
+    });
+    return {expected:expected, rows:rows, tier:tier, priority:cand.length ? cand[0].d.name : null};
+  }
+
+  /* ---- radar ---- */
+  function radar(res){
+    var CX = 230, CY = 186, U = 23.6, s = svg('svg', {viewBox:'0 0 460 400', role:'img', 'aria-label':'Coverage on five dimensions against the consequence target'});
+    function pt(r, i){ var a = (-90 + 72*i) * Math.PI/180; return [CX + r*Math.cos(a), CY + r*Math.sin(a)]; }
+    function poly(rs){ return rs.map(function(r, i){ var p = pt(r, i); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+    var defs = svg('defs'), pat = svg('pattern', {id:'rhatch', width:7, height:7, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)'});
+    pat.appendChild(svg('line', {x1:0, y1:0, x2:0, y2:7, stroke:'#854F0B', 'stroke-width':1.3}));
+    var cov = res.rows.map(function(r){ return r.score * U; }), tgt = [0,0,0,0,0].map(function(){ return res.expected * U; });
+    var mask = svg('mask', {id:'rmask'});
+    mask.appendChild(svg('polygon', {points:poly(tgt), fill:'#fff'}));
+    mask.appendChild(svg('polygon', {points:poly(cov), fill:'#000'}));
+    defs.appendChild(pat); defs.appendChild(mask); s.appendChild(defs);
+    var grid = svg('g', {stroke:'#E0E0E0', 'stroke-width':1, fill:'none'});
+    [5,4,3,2,1].forEach(function(n){ grid.appendChild(svg('polygon', {points:poly([n*U,n*U,n*U,n*U,n*U])})); });
+    for (var i = 0; i < 5; i++){ var e = pt(5*U, i); grid.appendChild(svg('line', {x1:CX, y1:CY, x2:e[0].toFixed(1), y2:e[1].toFixed(1)})); }
+    s.appendChild(grid);
+    s.appendChild(svg('polygon', {points:poly(tgt), fill:'url(#rhatch)', mask:'url(#rmask)'}));
+    s.appendChild(svg('polygon', {points:poly(tgt), fill:'none', stroke:'#999999', 'stroke-width':1.5, 'stroke-dasharray':'5 4', 'stroke-linejoin':'round'}));
+    s.appendChild(svg('polygon', {points:poly(cov), fill:'rgba(27,58,92,0.10)', stroke:'#1B3A5C', 'stroke-width':2.5, 'stroke-linejoin':'round'}));
+    res.rows.forEach(function(r, i){
+      var p = pt(r.score * U, i);
+      s.appendChild(svg('circle', {cx:p[0].toFixed(1), cy:p[1].toFixed(1), r:4, fill: r.score ? '#1B3A5C' : '#fff', stroke:'#1B3A5C', 'stroke-width':1.5}));
+    });
+    var anchors = ['middle','start','start','end','end'], off = [[0,-14],[12,5],[8,20],[-8,20],[-12,5]];
+    res.rows.forEach(function(r, i){
+      var e = pt(5*U, i);
+      s.appendChild(svg('text', {x:(e[0]+off[i][0]).toFixed(0), y:(e[1]+off[i][1]).toFixed(0), 'text-anchor':anchors[i], 'font-size':15, 'font-weight':600, fill:'#1B3A5C', text:r.d.name + (r.d.tier ? '' : ' *')}));
+    });
+    var lg = svg('g', {'font-size':12.5, fill:'#666666'});
+    lg.appendChild(svg('line', {x1:55, y1:372, x2:75, y2:372, stroke:'#999999', 'stroke-width':1.5, 'stroke-dasharray':'5 4'}));
+    lg.appendChild(svg('text', {x:80, y:376, text:'Consequence target'}));
+    lg.appendChild(svg('line', {x1:212, y1:372, x2:232, y2:372, stroke:'#1B3A5C', 'stroke-width':2.5}));
+    lg.appendChild(svg('text', {x:237, y:376, text:'Coverage'}));
+    lg.appendChild(svg('rect', {x:315, y:365, width:20, height:14, fill:'url(#rhatch)'}));
+    lg.appendChild(svg('text', {x:340, y:376, text:'Exposure'}));
+    s.appendChild(lg);
+    return s;
+  }
+
+  /* ---- result ---- */
+  function uuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(ch){ var r = Math.random()*16|0; return (ch === 'x' ? r : (r&0x3|0x8)).toString(16); });
+  }
+  function lvBox(k, n, gov){
+    return el('div', {'class':'lv' + (gov ? ' gov' : '')}, [el('div', {'class':'k', text:k}), el('div', {'class':'v', text:String(n)}), el('div', {'class':'l', text:LEVELS[n-1][1]})]);
+  }
+  function finding(title, flagText, isYes, paras, list){
+    var h = el('h3', {text:title + ': '}); h.appendChild(el('span', {'class': isYes ? 'flag' : '', text:flagText}));
+    var box = el('div', {'class':'find' + (isYes ? ' yes' : '')}, [h]);
+    paras.forEach(function(p){ box.appendChild(el('p', {text:p})); });
+    if (list && list.length){ var ul = el('ul'); list.forEach(function(i){ ul.appendChild(el('li', {text:i})); }); box.appendChild(ul); }
+    return box;
+  }
+  var STATUS = {proportional:'Meets the expected score', gap:'Gap', significant_gap:'Significant gap', unknown:'Can\u2019t be determined'};
+  var TIERTEXT = {
+    calibrated:'Coverage is proportional to consequence on the four tier dimensions. That doesn\u2019t mean the agent is safe. It means coverage matches what the stakes demand.',
+    partial:'Coverage falls short of what consequence demands on one or more dimensions. Exposure exists, and the gaps are named below.',
+    uncertain:'Coverage doesn\u2019t bound the exposure. Something couldn\u2019t be determined, a significant gap sits at consequence level 4, or there is a shortfall at level 5, where the business can\u2019t be made whole and nothing counts as partly covered. Every answer of \u201cdon\u2019t know\u201d leads here.'
+  };
+
+  function render(){
+    var c = consequence(), out = document.getElementById('result');
+    out.textContent = '';
+    out.appendChild(el('h2', {text:'Self-Assessment result'}));
+    out.appendChild(el('p', {'class':'meta', text:'Assessed ' + new Date().toLocaleString() + ' \u00b7 Ref ' + uuid() + ' \u00b7 Instrument AIAD-A v' + VERSION + ' \u00b7 Self-assessed \u00b7 Data collected by Mossrake: none'}));
+
+    var job = document.getElementById('s-job').value.trim(), parties = document.getElementById('s-parties').value.trim(), owner = document.getElementById('s-owner').value.trim();
+    out.appendChild(el('p', {'class':'fine', text:'Industry: ' + industry()}));
+    if (job) out.appendChild(el('p', {'class':'desc', text:job}));
+    if (parties) out.appendChild(el('p', {'class':'desc', text:'Works with: ' + parties}));
+    out.appendChild(el('p', {'class':'fine', text:'Accountable role: ' + (owner || 'none assigned. That is worth settling before anything else.')}));
+
+    var res = (!c.levelUnknown && c.governs > 1) ? score(c) : null;
+    if (res){
+      var tiers = el('div', {'class':'tiers'});
+      ['calibrated','partial','uncertain'].forEach(function(t){
+        tiers.appendChild(el('span', {'class':'tier' + (t === res.tier ? ' on ' + t : ''), text:t}));
+      });
+      out.appendChild(tiers);
+      out.appendChild(el('p', {'class':'summary', text:TIERTEXT[res.tier]}));
+    } else if (c.levelUnknown){
+      var t1 = el('div', {'class':'tiers'});
+      ['calibrated','partial','uncertain'].forEach(function(t){ t1.appendChild(el('span', {'class':'tier' + (t === 'uncertain' ? ' on uncertain' : ''), text:t})); });
+      out.appendChild(t1);
+      out.appendChild(el('p', {'class':'summary', text:'The consequence level can\u2019t be set, because not enough is known about what the agent is able to do. Coverage wasn\u2019t scored. A listing of its credentials, tools and connections, from whoever built or configured it, comes first.'}));
+    } else {
+      out.appendChild(el('p', {'class':'summary', text:'At consequence level 1 the assessment stops. That rests entirely on the consequence answer. Revisit it if the agent\u2019s job or its abilities change.'}));
+    }
+
+    if (!c.levelUnknown){
+      out.appendChild(el('div', {'class':'levels one'}, [lvBox('Consequence', c.governs, true)]));
+      out.appendChild(el('p', {'class':'fine', text:'Judged for a business in ' + (industry() === 'Other' ? 'the sector named above' : industry()) + '. What a business can be made whole for depends on its sector, its caps and its cover, so read the level in that light.'}));
+      var wrong = document.getElementById('v-consequence').value.trim();
+      if (wrong) out.appendChild(el('p', {'class':'fine', text:'The wrong action in mind: \u201c' + wrong + '\u201d'}));
+    }
+
+    var BEARS = {business:'the business', others:'people outside the business', both:'the business and people outside it', dk:'not known'};
+    if (c.bears) out.appendChild(el('p', {'class':'fine', text:'Who would bear the loss: ' + BEARS[c.bears] + '.'}));
+
+    if (res && res.tier !== 'calibrated'){
+      var paras = ['Coverage falls short of what the consequence level expects, so this exposure is open.'];
+      if (c.bears === 'others' || c.bears === 'both'){
+        paras.push('Some or all of the loss would fall on people outside the business. That part is not the business\u2019s to carry on their behalf, and this record has no line for it.');
+      }
+      if (c.bears === 'dk') paras.push('It isn\u2019t known who would bear the loss. That comes before any decision about carrying it.');
+      if (c.bears === 'business' || c.bears === 'both'){
+        paras.push('A business can decide to carry an exposure of its own. That decision changes nothing above: the scores and the tier stay as they are. If the decision has been made, the record should show who made it.');
+        paras.push('Carried knowingly by (role): ______________________________');
+      }
+      out.appendChild(finding('Open exposure', res.tier === 'uncertain' ? 'not bounded by coverage' : 'named below', true, paras));
+    }
+
+    /* coverage */
+    if (res){
+      out.appendChild(el('h3', {'class':'sec', text:'Coverage against consequence'}));
+      out.appendChild(el('p', {'class':'fine', text:'At consequence level ' + c.governs + ', a score of ' + res.expected + ' or above is expected on each dimension.'}));
+      var rb = el('div', {'class':'radarbox'}); rb.appendChild(radar(res)); out.appendChild(rb);
+      out.appendChild(el('p', {'class':'fine', text:'* Understanding is provisional. It is shown against the same expected score and does not count toward the tier.'}));
+
+      var tbl = el('table', {'class':'dims'}), thead = el('tr');
+      ['Dimension','Score','Finding'].forEach(function(h){ thead.appendChild(el('th', {text:h})); });
+      tbl.appendChild(thead);
+      res.rows.forEach(function(r){
+        var name = el('td'); name.appendChild(el('b', {text:r.d.name})); if (!r.d.tier) name.appendChild(document.createTextNode(' (provisional)'));
+        var sc = el('td', {'class':'s', text: r.score ? r.score + ' ' + r.d.a[r.score-1][0] : '?'});
+        var f = el('td'), bad = r.status !== 'proportional';
+        f.appendChild(el('span', {'class':'st' + (bad ? ' bad' : ''), text:STATUS[r.status] + (r.gap > 0 ? ' (' + r.gap + ' below)' : '')}));
+        var g = state.grade[r.d.id];
+        f.appendChild(el('span', {'class':'req', text:'Evidence: ' + (g ? g : 'not stated')}));
+        if (r.status === 'gap' || r.status === 'significant_gap'){
+          f.appendChild(el('span', {'class':'req', text:'What closes it, level ' + res.expected + ' ' + r.d.a[res.expected-1][0] + ': ' + r.d.a[res.expected-1][1]}));
+        } else if (r.status === 'unknown'){
+          f.appendChild(el('span', {'class':'req', text:'What closes it: finding out which level is true. Level ' + res.expected + ' ' + r.d.a[res.expected-1][0] + ' is expected: ' + r.d.a[res.expected-1][1]}));
+        }
+        var v = document.getElementById('v-' + r.d.id).value.trim();
+        if (v) f.appendChild(el('span', {'class':'req', text:'\u201c' + v + '\u201d'}));
+        tbl.appendChild(el('tr', null, [name, sc, f]));
+      });
+      out.appendChild(tbl);
+      if (c.anyDk) out.appendChild(el('p', {'class':'fine', text:'Priority: answering what couldn\u2019t be determined.'}));
+      else if (res.priority) out.appendChild(el('p', {'class':'fine', text:'Priority gap: ' + res.priority + '. It has the largest shortfall among the four tier dimensions.'}));
+      out.appendChild(el('p', {'class':'fine', text:'Each requirement is the difference between two published anchors. A facilitated assessment would have several roles answer separately, compare their answers and check them against artifacts.'}));
+    }
+
+    var pb = el('button', {'class':'btn-plain', id:'printbtn', text:'Print or save this result'});
+    pb.addEventListener('click', function(){ window.print(); });
+    out.appendChild(el('p', {'class':'fine'}, [pb]));
+    out.classList.remove('hidden');
+    out.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ---- acknowledgment flow ---- */
+  var overlay = document.getElementById('overlay'), agree = document.getElementById('agree'), accept = document.getElementById('accept');
+  document.getElementById('go').addEventListener('click', function(){ agree.checked = false; accept.disabled = true; overlay.classList.add('open'); });
+  agree.addEventListener('change', function(){ accept.disabled = !agree.checked; });
+  document.getElementById('cancel').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  accept.addEventListener('click', function(){ overlay.classList.remove('open'); render(); });
+})();
+</script>
+</body>
+</html>
