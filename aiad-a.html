@@ -16,8 +16,8 @@
   - at consequence level 5, where the business can't be made whole, any
     shortfall on those four makes the tier Uncertain
   - the result also records who would bear the loss
-  - so does any answer of "don't know": exposure can't be measured against
-    an unknown
+  - so does any answer of "don't know" on consequence or those four: exposure
+    can't be measured against an unknown
 
   BEFORE PUBLISHING: the Terms of Use it links to (aiad-a-terms-of-use.html)
   are a draft for counsel, and their address is proposed, not live. Those two
@@ -163,7 +163,8 @@
   <p class="eyebrow">AI Agent Diligence</p>
   <h1>Self-Assessment</h1>
   <p class="intro">This assessment covers one AI agent doing one defined job in one process. It asks one question about consequence and five about coverage. The distance between them is your exposure.</p>
-  <p class="intro">Answer for an agent that is running today. It takes about ten minutes, and it goes better with the person who knows what credentials the agent holds. For each agent in your organization, complete a separate assessment.</p>
+  <p class="intro">Answer for an agent that is running today, or one still being planned. For a planned agent, answer consequence from the design and score coverage as it stands now, not as intended. The gaps in the result are your requirements for going live.</p>
+  <p class="intro">It takes about ten minutes, and it goes better with the person who knows what credentials the agent holds. For each agent in your organization, complete a separate assessment.</p>
   <p class="private">This page runs in your browser. It sends nothing anywhere, loads nothing from anywhere and stores nothing. Close the tab and your answers are gone.</p>
 
   <!-- ============ STATEMENT ============ -->
@@ -587,7 +588,7 @@
   var TIERTEXT = {
     calibrated:'Coverage is proportional to consequence on the four tier dimensions. That doesn\u2019t mean the agent is safe. It means coverage matches what the stakes demand.',
     partial:'Coverage falls short of what consequence demands on one or more dimensions. Exposure exists, and the gaps are named below.',
-    uncertain:'Coverage doesn\u2019t bound the exposure. Something couldn\u2019t be determined, a significant gap sits at consequence level 4, or there is a shortfall at level 5, where the business can\u2019t be made whole and nothing counts as partly covered. Every answer of \u201cdon\u2019t know\u201d leads here.'
+    uncertain:'Coverage doesn\u2019t bound the exposure. Something couldn\u2019t be determined, a significant gap sits at consequence level 4, or there is a shortfall at level 5, where the business can\u2019t be made whole and nothing counts as partly covered. Every answer of \u201cdon\u2019t know\u201d on consequence or the four tier dimensions leads here.'
   };
 
   function render(){
@@ -603,6 +604,19 @@
     out.appendChild(el('p', {'class':'fine', text:'Accountable role: ' + (owner || 'none assigned. That is worth settling before anything else.')}));
 
     var res = (!c.levelUnknown && c.governs > 1) ? score(c) : null;
+    /* consequence leads the result; the tier follows it */
+    if (!c.levelUnknown){
+      out.appendChild(el('div', {'class':'levels one'}, [lvBox('Consequence', c.governs, true)]));
+      out.appendChild(el('p', {'class':'fine', text:'Judged for a business in ' + (industry() === 'Other' ? 'the sector named above' : industry()) + '. What a business can be made whole for depends on its sector, its caps and its cover, so read the level in that light.'}));
+      var wrong = document.getElementById('v-consequence').value.trim();
+      if (wrong) out.appendChild(el('p', {'class':'fine', text:'The wrong action in mind: \u201c' + wrong + '\u201d'}));
+    } else {
+      out.appendChild(el('div', {'class':'levels one'}, [el('div', {'class':'lv gov'}, [el('div', {'class':'k', text:'Consequence'}), el('div', {'class':'v', text:'?'}), el('div', {'class':'l', text:'Can\u2019t be determined'})])]));
+    }
+
+    var BEARS = {business:'the business', others:'people outside the business', both:'the business and people outside it', dk:'not known'};
+    if (c.bears) out.appendChild(el('p', {'class':'fine', text:'Who would bear the loss: ' + BEARS[c.bears] + '.'}));
+
     if (res){
       var tiers = el('div', {'class':'tiers'});
       ['calibrated','partial','uncertain'].forEach(function(t){
@@ -619,18 +633,13 @@
       out.appendChild(el('p', {'class':'summary', text:'At consequence level 1 the assessment stops. That rests entirely on the consequence answer. Revisit it if the agent\u2019s job or its abilities change.'}));
     }
 
-    if (!c.levelUnknown){
-      out.appendChild(el('div', {'class':'levels one'}, [lvBox('Consequence', c.governs, true)]));
-      out.appendChild(el('p', {'class':'fine', text:'Judged for a business in ' + (industry() === 'Other' ? 'the sector named above' : industry()) + '. What a business can be made whole for depends on its sector, its caps and its cover, so read the level in that light.'}));
-      var wrong = document.getElementById('v-consequence').value.trim();
-      if (wrong) out.appendChild(el('p', {'class':'fine', text:'The wrong action in mind: \u201c' + wrong + '\u201d'}));
-    }
-
-    var BEARS = {business:'the business', others:'people outside the business', both:'the business and people outside it', dk:'not known'};
-    if (c.bears) out.appendChild(el('p', {'class':'fine', text:'Who would bear the loss: ' + BEARS[c.bears] + '.'}));
-
     if (res && res.tier !== 'calibrated'){
-      var paras = ['Coverage falls short of what the consequence level expects, so this exposure is open.'];
+      var short = res.rows.some(function(r){ return r.d.tier && r.gap > 0; });
+      var dimDk = res.rows.some(function(r){ return r.d.tier && r.status === 'unknown'; });
+      var paras = [short && (dimDk || c.anyDk) ? 'Coverage falls short of what the consequence level expects, and something couldn\u2019t be determined, so this exposure is open.'
+        : short ? 'Coverage falls short of what the consequence level expects, so this exposure is open.'
+        : dimDk ? 'One or more dimensions couldn\u2019t be determined, so coverage can\u2019t be shown to meet what the consequence level expects. Until it can, this exposure is open.'
+        : 'Coverage meets the expected score on the four tier dimensions. One thing about the consequence is still unknown, so this exposure is open.'];
       if (c.bears === 'others' || c.bears === 'both'){
         paras.push('Some or all of the loss would fall on people outside the business. That part is not the business\u2019s to carry on their behalf, and this record has no line for it.');
       }
